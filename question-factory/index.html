@@ -14,7 +14,7 @@
   var hadController = !!navigator.serviceWorker.controller;
   var refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", function () {
-    if (hadController && !refreshing) {
+    if (!window.__qfResetting && hadController && !refreshing) {
       refreshing = true;
       window.location.reload();
     }
@@ -123,6 +123,9 @@ if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)
     padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);
     font:inherit;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
   #themeToggle:hover{opacity:1}
+  .reset-app-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;min-height:34px;padding:6px 11px;
+    border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink-soft);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+  .reset-app-btn:disabled{opacity:.55;cursor:wait}
   /* Mobile ergonomics: responsive fields, larger tap targets, safe-area navigation. */
   button,input,select,textarea,summary{touch-action:manipulation}
   button,input,select{min-height:44px}
@@ -157,6 +160,7 @@ if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)
 <div class="top">
   <h1>Question Factory</h1>
   <div class="rail"><span id="r0" class="on"></span><span id="r1"></span><span id="r2"></span><span id="r3"></span></div>
+  <button type="button" id="pwaResetBtn" class="reset-app-btn" onclick="hardResetPwa()">↻ Refresh / reset app</button>
 </div>
 
 <main>
@@ -1633,6 +1637,34 @@ render();
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncQuestionSubjectScope);
   else syncQuestionSubjectScope();
 })();
+</script>
+<script>
+/* Clear this app's service worker + Cache Storage, then fetch a fresh Pages copy. */
+async function hardResetPwa(){
+  if(!confirm('Reset the Question Factory app cache? The app will reload from GitHub Pages. Your question data and settings are not intentionally cleared.')) return;
+  window.__qfResetting = true;
+  const button = document.getElementById('pwaResetBtn');
+  if(button){ button.disabled = true; button.textContent = '↻ Resetting…'; }
+  try{
+    if('serviceWorker' in navigator){
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      const appPath = new URL('./', location.href).pathname;
+      await Promise.all(registrations
+        .filter(reg => new URL(reg.scope).origin === location.origin && new URL(reg.scope).pathname.startsWith(appPath))
+        .map(reg => reg.unregister()));
+    }
+    if('caches' in window){
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(key => key.startsWith('qfactory-')).map(key => caches.delete(key)));
+    }
+  }catch(error){
+    console.warn('PWA cache reset encountered an issue:', error);
+  }
+  const freshUrl = new URL(location.href);
+  freshUrl.searchParams.set('pwa-reset', String(Date.now()));
+  freshUrl.hash = '';
+  location.replace(freshUrl.toString());
+}
 </script>
 </body>
 </html>
