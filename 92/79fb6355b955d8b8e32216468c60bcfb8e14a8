@@ -1,0 +1,19 @@
+question-factory/index.html
+  s_47b22bf00e7a94::t_5d4f789f1c80a6 1179-1181,1206-1207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "9279fb6355b955d8b8e32216468c60bcfb8e14a8",
+  "prompts": {},
+  "sessions": {
+    "s_47b22bf00e7a94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5bb99c9-89af-4939-bcb2-1c5e6bf7ddef",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "abhiraz7 <abhiraz7@gmail.com>"
+    }
+  }
+}
