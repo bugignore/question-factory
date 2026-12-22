@@ -1,0 +1,31 @@
+notes-factory/index.html
+  s_47b22bf00e7a94::t_405254433957ee 2363-2365
+  s_47b22bf00e7a94::t_0d0946a0679afc 1414,1551,2243-2244,3987
+  s_47b22bf00e7a94::t_cc8f21668de54d 2348-2349
+MASTER-PROMPT-ExamNotesPDF_v18.md
+  s_5dc0393fc22074::t_7d225197e8bd05 1-204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "6741265aea0a987d70a7ad19ee7f7238095ffab2",
+  "prompts": {},
+  "sessions": {
+    "s_47b22bf00e7a94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5bb99c9-89af-4939-bcb2-1c5e6bf7ddef",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "abhiraz7 <abhiraz7@gmail.com>"
+    },
+    "s_5dc0393fc22074": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13e068af-a8c6-4d5c-83c5-f33e1cdbebf4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "abhiraz7 <abhiraz7@gmail.com>"
+    }
+  }
+}
