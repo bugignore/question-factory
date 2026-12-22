@@ -1387,8 +1387,6 @@ Use the most effective representation for each idea — normal prose (\`plain\`)
 | \`img\` | the article's one representative featured image — content is \`<img src="https://via.placeholder.com/700x350?text=Diagram" alt="[Focus Keyphrase] — concept overview" />\`, alt starts with the keyphrase | not used |
 | \`plain\` | ordinary prose that doesn't fit a card type — intro, connective paragraphs, References list | optional |
 
-Ad slots: do not wrap in a block — leave a bare line \`[[AD]]\` at exactly 3 points spread across the article (early / middle / late, never bunched near the end, never the same trio of positions twice across different articles) — the publisher inserts the ad markup automatically. This is a placement/monetization requirement, unrelated to content quality.
-
 **Vary block titles across sub-topics and across different articles** — don't let every \`def\` block default to the literal word "Definition" and every \`mistake\` block to "Mistake" throughout the whole piece; that reads templated. Pick titles that fit the specific content (e.g. "इसे ऐसे समझो", "Exam Point", "यहाँ गलती होती है", "Scoring Zone", "⚠️ ध्यान दें") and rotate naturally.
 
 ## VISUALS — you supply the DATA, the publisher draws the picture
@@ -1468,7 +1466,7 @@ Two extra SEO fields beyond the panel above: "imageAltText" (starts with the key
 
 <<<NOTES_BODY_HTML>>>
 \`\`\`
-(the entire block-tagged body — every chunk wrapped in {* type: title *} ... {* END *}, [[AD]] placeholders where you placed them, nothing removed, nothing summarized)
+(the entire block-tagged body — every chunk wrapped in {* type: title *} ... {* END *}, nothing removed, nothing summarized)
 \`\`\`
 <<<END_NOTES_BODY_HTML>>>
 
@@ -1509,7 +1507,7 @@ Every exam-specific claim (weightage/PYQ/prediction) evidence-based or honestly 
 Every block closed with a literal {* END *}? Zero hand-written styled <div> outside a block?      YES/NO
 Structure adapted to this specific topic/subject, not a fixed generic template?                   YES/NO
 Every visual (svg/table) earns its place — none decorative or forced to fill a quota?             YES/NO
-Zero <script> tags; 3 [[AD]] markers placed, spread across the article, not bunched at the end?   YES/NO
+Zero <script> tags?                                                                               YES/NO
 Zero locked/blurred/upsell content; premium-hint line appears once, naturally?                    YES/NO
 Reads like a teacher-created study resource, not a templated SEO article?                         YES/NO
 Publisher Notes copied field-for-field?                                                           YES/NO
@@ -1588,7 +1586,7 @@ ADDITIVE FIELDS — two extra fields in SEO_JSON beyond what's specified above:
 
 <<<NOTES_BODY_HTML>>>
 \`\`\`html
-(the complete pure-HTML notes body exactly as specified above — the Table of Contents through the end of Section 9 and its ad slot, nothing removed, nothing summarized)
+(the complete pure-HTML notes body exactly as specified above — the Table of Contents through the end of Section 9, nothing removed, nothing summarized)
 \`\`\`
 <<<END_NOTES_BODY_HTML>>>
 
@@ -2236,10 +2234,8 @@ const BLOCK_RENDERERS = {
   img:      (t,b)=>`<div style="margin:14px 0">${b}</div>`,
   plain:    (t,b)=>t ? `<div style="margin:14px 0"><b>${escBlockTitle(t)}</b><div style="margin-top:6px">${b}</div></div>` : `<div style="margin:14px 0">${b}</div>`
 };
-const AD_SNIPPET_TEMPLATE = n => `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:10px 14px;margin:18px 0;text-align:center;box-sizing:border-box;max-width:100%;">
-<div style="font-size:11px;color:#94a3b8;letter-spacing:0.5px;margin-bottom:6px;">— Advertisement — <span style="background:#eef2f7;padding:2px 8px;border-radius:10px;margin-left:6px;">📢 Sponsored</span></div>
-<ins class="adsbygoogle" id="ad-slot-${n}" style="display:block;min-height:1px;" data-ad-client="ca-pub-7389686596343881" data-ad-slot="000000000${n}" data-ad-format="auto" data-full-width-responsive="true"></ins>
-</div>`;
+// ads are placed by the site, never written into a note: any [[AD]] marker is just removed
+const stripAdMarkers = s => s.replace(/\[\[AD\]\]/g, '');
 
 function parseBlockHeader(header){
   // Strip invisible characters (ZWSP/ZWJ/ZWNJ/BOM) an LLM occasionally
@@ -2342,11 +2338,11 @@ function expandLongPostBlocks(raw){
   }
 
   let out = text.slice(0, markers[0].start);
-  let blockCount = 0, unclosedCount = 0, adIdx = 0, h2Idx = 0;
+  let blockCount = 0, unclosedCount = 0, h2Idx = 0;
   // [[WC: N]] checkpoint markers are a self-check device for the AI (see the
   // LENGTH prompt section) — never reader-facing, strip them entirely rather
   // than rendering them.
-  const subAds = s => s.replace(/\[\[AD\]\]/g, ()=>AD_SNIPPET_TEMPLATE(++adIdx)).replace(/\[\[WC:\s*\d+\s*\]\]/gi, '');
+  const subAds = s => stripAdMarkers(s).replace(/\[\[WC:\s*\d+\s*\]\]/gi, '');
   const stripWc = s => s.replace(/\[\[WC:\s*\d+\s*\]\]/gi, '');
   for(let i=0;i<markers.length;i++){
     const mk = markers[i];
@@ -2363,21 +2359,13 @@ function expandLongPostBlocks(raw){
     const explicitEnd = next && /^end$/i.test(next.header);
     if(!explicitEnd) unclosedCount++;
     // {* END *} is optional between consecutive blocks — the next block's
-    // opening marker already closes the previous one. The single thing a
-    // missing END used to break was ad placement: an [[AD]] written after a
-    // block would be absorbed INTO that block and render inside the card.
-    // Ads are therefore hoisted out of block content and emitted after the
-    // rendered block, so placement is correct with or without an END.
-    let inner = stripWc(gap.trim());
-    const adHits = (inner.match(/\[\[AD\]\]/g) || []).length;
-    if(adHits) inner = inner.replace(/\[\[AD\]\]/g, '').trim();
-    const trailingAds = Array.from({length: adHits}, () => AD_SNIPPET_TEMPLATE(++adIdx)).join('\n');
-    const content = inner;
+    // opening marker already closes the previous one. Stray [[AD]] markers
+    // are removed so they never render inside a card.
+    const content = stripAdMarkers(stripWc(gap.trim())).trim();
     const { type, title } = parseBlockHeader(mk.header);
     // The TOC is generated from the headings collected above, never from
     // whatever the AI wrote inside the block — that is what kept breaking.
     out += (type === 'toc' ? renderTocBlock(title, tocHeadings, content) : BLOCK_RENDERERS[type](title, content, type === 'h2' ? (tocHeadings[h2Idx++] || {}).id : undefined)) + '\n';
-    if(trailingAds) out += trailingAds + '\n';
     blockCount++;
   }
   return { html: out, blockCount, unclosedCount };
@@ -3676,19 +3664,6 @@ function vCheckToc(doc){
   return { id:'toc', label:'Linked TOC present (proxy — Rank Math’s real TOC-plugin detection is unconfirmed, see audit)', tier:'soft',
     pass: matching.length>=2, detail: `${matching.length} anchor link(s) resolve to a real H2 id` };
 }
-function vCheckAdSlots(doc){
-  const ads = [...doc.querySelectorAll('ins.adsbygoogle')];
-  if(ads.length!==3) return { id:'ad-slots', label:'Exactly 3 ad slots, spread early/mid/late', tier:'soft', pass:false, detail:`${ads.length} found (need exactly 3)` };
-  const allNodes = [...doc.body.querySelectorAll('*')];
-  const total = allNodes.length || 1;
-  const thirds = ads.map(ad=>{
-    const idx = allNodes.indexOf(ad.parentElement || ad);
-    const frac = idx/total;
-    return frac<1/3 ? 'early' : frac<2/3 ? 'middle' : 'late';
-  });
-  const pass = new Set(thirds).size>=2 && !(thirds[0]==='late' && thirds[1]==='late' && thirds[2]==='late');
-  return { id:'ad-slots', label:'3 ad slots spread across zones, not bunched at the end', tier:'soft', pass, detail: `positions: ${thirds.join(', ')}` };
-}
 function vCheckTitle(seo){
   const k = vNormalize(seo.focusKeyword), t = seo.seoTitle||'';
   return { id:'title', label:'SEO Title starts with keyphrase, ≤60 chars', tier:'hard',
@@ -3834,7 +3809,7 @@ function vRunChecks(seo, bodyHtml){
     vCheckWordCount(words), vCheckDensity(words, kw), vCheckHeadings(doc, seo.focusKeyword),
     vCheckImageAlt(doc, seo.focusKeyword), vCheckSvg(doc, seo.focusKeyword), vCheckMedia(doc),
     vCheckParagraphs(doc), vCheckLinks(doc), vCheckDuplicateIds(doc), vCheckBareH3(doc),
-    vCheckScriptTags(doc), vCheckCitations(doc), vCheckToc(doc), vCheckAdSlots(doc),
+    vCheckScriptTags(doc), vCheckCitations(doc), vCheckToc(doc),
     vCheckTitle(seo), vCheckTitleWords(seo), vCheckMeta(seo), vCheckSlug(seo), vCheckH1(seo),
     vCheckFirst100Words(doc, seo),
     vCheckEmDashRemaining(bodyHtml, words), vCheckBoldDensity(bodyHtml, words), vCheckEmojiRemaining(bodyHtml),
