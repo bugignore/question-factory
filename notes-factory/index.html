@@ -1411,7 +1411,7 @@ function updateLangMixLabel(){
 // no em-dashes or **bold** in the prompt text itself (models mirror their
 // prompt's style). v16 is kept untouched as the rollback: change this one
 // line back to 'MASTER-PROMPT-ExamNotesPDF_v16.md' to revert.
-const MASTER_PROMPT_FILE = 'MASTER-PROMPT-ExamNotesPDF_v17.md';
+const MASTER_PROMPT_FILE = 'MASTER-PROMPT-ExamNotesPDF_v18.md'; // v18 = v17 without ad slots
 async function loadMasterPrompt(){
   if(masterPromptText) return masterPromptText;
   const candidates = ['../' + MASTER_PROMPT_FILE];
@@ -1548,7 +1548,7 @@ ADDITIVE FIELDS: two extra SEO_JSON fields beyond what's specified above:
 
 <<<NOTES_BODY_HTML>>>
 \`\`\`html
-(the complete pure-HTML notes body exactly as specified above — everything from the Table of Contents through the final ad slot and closing sections, nothing removed, nothing summarized)
+(the complete pure-HTML notes body exactly as specified above — everything from the Table of Contents through the closing sections, nothing removed, nothing summarized)
 \`\`\`
 <<<END_NOTES_BODY_HTML>>>
 
@@ -2240,10 +2240,8 @@ const BLOCK_RENDERERS = {
   img:      (t,b)=>`<div style="margin:14px 0">${b}</div>`,
   plain:    (t,b)=>t ? `<div style="margin:14px 0"><b>${escBlockTitle(t)}</b><div style="margin-top:6px">${b}</div></div>` : `<div style="margin:14px 0">${b}</div>`
 };
-const AD_SNIPPET_TEMPLATE = n => `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:10px 14px;margin:18px 0;text-align:center;box-sizing:border-box;max-width:100%;">
-<div style="font-size:11px;color:#94a3b8;letter-spacing:0.5px;margin-bottom:6px;">— Advertisement — <span style="background:#eef2f7;padding:2px 8px;border-radius:10px;margin-left:6px;">📢 Sponsored</span></div>
-<ins class="adsbygoogle" id="ad-slot-${n}" style="display:block;min-height:1px;" data-ad-client="ca-pub-7389686596343881" data-ad-slot="000000000${n}" data-ad-format="auto" data-full-width-responsive="true"></ins>
-</div>`;
+// ads are placed by the site, never written into a note: any [[AD]] marker is just removed
+const stripAdMarkers = s => s.replace(/\[\[AD\]\]/g, '');
 
 function parseBlockHeader(header){
   // Strip invisible characters (ZWSP/ZWJ/ZWNJ/BOM) an LLM occasionally
@@ -2347,8 +2345,8 @@ function expandLongPostBlocks(raw){
   }
 
   let out = text.slice(0, markers[0].start);
-  let blockCount = 0, unclosedCount = 0, adIdx = 0, h2Idx = 0;
-  const subAds = s => s.replace(/\[\[AD\]\]/g, ()=>AD_SNIPPET_TEMPLATE(++adIdx)).replace(/\[\[WC:\s*\d+\s*\]\]/gi, '');
+  let blockCount = 0, unclosedCount = 0, h2Idx = 0;
+  const subAds = s => stripAdMarkers(s).replace(/\[\[WC:\s*\d+\s*\]\]/gi, '');
   const stripWc = s => s.replace(/\[\[WC:\s*\d+\s*\]\]/gi, '');
   for(let i=0;i<markers.length;i++){
     const mk = markers[i];
@@ -2362,21 +2360,13 @@ function expandLongPostBlocks(raw){
     const explicitEnd = next && /^end$/i.test(next.header);
     if(!explicitEnd) unclosedCount++;
     // {* END *} is optional between consecutive blocks — the next block's
-    // opening marker already closes the previous one. The single thing a
-    // missing END used to break was ad placement: an [[AD]] written after a
-    // block would be absorbed INTO that block and render inside the card.
-    // Ads are therefore hoisted out of block content and emitted after the
-    // rendered block, so placement is correct with or without an END.
-    let inner = stripWc(gap.trim());
-    const adHits = (inner.match(/\[\[AD\]\]/g) || []).length;
-    if(adHits) inner = inner.replace(/\[\[AD\]\]/g, '').trim();
-    const trailingAds = Array.from({length: adHits}, () => AD_SNIPPET_TEMPLATE(++adIdx)).join('\n');
-    const content = inner;
+    // opening marker already closes the previous one. Stray [[AD]] markers
+    // are removed so they never render inside a card.
+    const content = stripAdMarkers(stripWc(gap.trim())).trim();
     const { type, title } = parseBlockHeader(mk.header);
     // The TOC is generated from the headings collected above, never from
     // whatever the AI wrote inside the block — that is what kept breaking.
     out += (type === 'toc' ? renderTocBlock(title, tocHeadings, content) : BLOCK_RENDERERS[type](title, content, type === 'h2' ? (tocHeadings[h2Idx++] || {}).id : undefined)) + '\n';
-    if(trailingAds) out += trailingAds + '\n';
     blockCount++;
   }
   return { html: out, blockCount, unclosedCount };
@@ -3742,19 +3732,6 @@ function vCheckToc(doc){
   return { id:'toc', label:'Linked TOC present (proxy — Rank Math’s real TOC-plugin detection is unconfirmed, see audit)', tier:'soft',
     pass: matching.length>=2, detail: `${matching.length} anchor link(s) resolve to a real H2 id` };
 }
-function vCheckAdSlots(doc){
-  const ads = [...doc.querySelectorAll('ins.adsbygoogle')];
-  if(ads.length!==3) return { id:'ad-slots', label:'Exactly 3 ad slots, spread early/mid/late', tier:'soft', pass:false, detail:`${ads.length} found (need exactly 3)` };
-  const allNodes = [...doc.body.querySelectorAll('*')];
-  const total = allNodes.length || 1;
-  const thirds = ads.map(ad=>{
-    const idx = allNodes.indexOf(ad.parentElement || ad);
-    const frac = idx/total;
-    return frac<1/3 ? 'early' : frac<2/3 ? 'middle' : 'late';
-  });
-  const pass = new Set(thirds).size>=2 && !(thirds[0]==='late' && thirds[1]==='late' && thirds[2]==='late');
-  return { id:'ad-slots', label:'3 ad slots spread across zones, not bunched at the end', tier:'soft', pass, detail: `positions: ${thirds.join(', ')}` };
-}
 function vCheckTitle(seo){
   const k = vNormalize(seo.focusKeyword), t = seo.seoTitle||'';
   return { id:'title', label:'SEO Title starts with keyphrase, ≤60 chars', tier:'hard',
@@ -4007,7 +3984,7 @@ function vRunChecks(seo, bodyHtml){
     vCheckTagBalance(bodyHtml),
     vCheckImageAlt(doc, seo.focusKeyword),
     vCheckParagraphs(doc), vCheckLinks(doc), vCheckDuplicateIds(doc), vCheckBareH3(doc),
-    vCheckScriptTags(doc), vCheckCitations(doc), vCheckToc(doc), vCheckAdSlots(doc),
+    vCheckScriptTags(doc), vCheckCitations(doc), vCheckToc(doc),
     vCheckTitle(seo), vCheckMeta(seo), vCheckSlug(seo), vCheckH1(seo),
     vCheckFirst100Words(doc, seo),
     vCheckEmDashRemaining(bodyHtml), vCheckBoldDensity(bodyHtml), vCheckEmojiRemaining(bodyHtml),
