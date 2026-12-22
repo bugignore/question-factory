@@ -1,0 +1,21 @@
+long-post-factory/index.html
+  s_47b22bf00e7a94::t_5671be21010630 978,1016,1466-1467,1580,1584,1601-1603,1859-1860,1883,1895,3097
+update-factory/index.html
+  s_47b22bf00e7a94::t_cfbcf566d64242 1469,1510,1589,2237-2238,2341,2345,2362-2364,3812
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "ccee7798cc164dc8bfe46e55543d8e4d4954ea1d",
+  "prompts": {},
+  "sessions": {
+    "s_47b22bf00e7a94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5bb99c9-89af-4939-bcb2-1c5e6bf7ddef",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "abhiraz7 <abhiraz7@gmail.com>"
+    }
+  }
+}
