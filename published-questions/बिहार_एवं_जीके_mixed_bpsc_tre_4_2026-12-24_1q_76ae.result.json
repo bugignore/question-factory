@@ -1,0 +1,9 @@
+{
+  "imported": 0,
+  "skipped": 1,
+  "errors": [
+    "Row 2: topic \"Bihar GK for BPSC TRE 4: इतिहास, संस्कृति, त्योहार, कला और प्रमुख व्यक्तित्व\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic."
+  ],
+  "importedAt": "2026-12-24T17:27:04Z",
+  "status": "draft"
+}
