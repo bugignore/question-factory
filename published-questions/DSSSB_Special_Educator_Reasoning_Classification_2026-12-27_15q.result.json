@@ -1,0 +1,23 @@
+{
+  "imported": 0,
+  "skipped": 15,
+  "errors": [
+    "Row 2: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 3: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 4: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 5: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 6: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 7: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 8: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 9: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 10: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 11: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 12: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 13: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 14: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 15: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic.",
+    "Row 16: topic \"Classification\" isn't tagged to any exam/subject on this site yet, and the row has no exam/subject columns. Create the exam + subject in WordPress Admin, then include exam/subject columns to tag this new topic."
+  ],
+  "importedAt": "2026-12-27T17:22:18Z",
+  "status": "draft"
+}
